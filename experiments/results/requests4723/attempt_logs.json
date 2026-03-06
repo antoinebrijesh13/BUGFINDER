@@ -1,10 +1,53 @@
-[
-  {
-    "attempt_number": 1,
-    "generated_test_code": "import os\nfrom requests.utils import should_bypass_proxies\n\ndef test_should_bypass_proxies_type_error():\n    # Set environment variables for the test\n    os.environ['no_proxy'] = '192.168.0.0/24,127.0.0.1,localhost.localdomain,172.16.1.1,google.com:6000'\n    os.environ['NO_PROXY'] = '192.168.0.0/24,127.0.0.1,localhost.localdomain,172.16.1.1,google.com:6000'\n\n    # This should raise a TypeError because parsed.hostname will be None\n    should_bypass_proxies(url='file:///some/path/on/disk', no_proxy=None)\n",
-    "execution_status": "fail",
-    "exception_type": "TypeError",
-    "traceback_snippet": ".rted_tmp/generated_tests/test_attempt_1.py:10: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \nrequests/utils.py:716: in should_bypass_proxies\n    if is_ipv4_address(parsed.hostname):\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nstring_ip = None\n\n    def is_ipv4_address(string_ip):\n        \"\"\"\n        :rtype: bool\n        \"\"\"\n        try:\n>           socket.inet_aton(string_ip)\nE           TypeError: inet_aton() argument 1 must be str, not None\n\nrequests/utils.py:640: TypeError\n=========================== short test summary info ============================\nFAILED .rted_tmp/generated_tests/test_attempt_1.py::test_should_bypass_proxies_type_error\n1 failed in 0.17s",
-    "self_debug_applied": false
-  }
-]
+{
+  "negative": [
+    {
+      "attempt_number": 1,
+      "generated_test_code": "import os\nfrom requests.utils import should_bypass_proxies\n\ndef test_should_bypass_proxies_type_error():\n    # Set environment variable to simulate no_proxy\n    os.environ['no_proxy'] = '192.168.0.0/24,127.0.0.1,localhost.localdomain,172.16.1.1,google.com:6000'\n    # This call should raise a TypeError because parsed.hostname will be None\n    should_bypass_proxies(url='file:///some/path/on/disk', no_proxy=None)\n",
+      "execution_status": "fail",
+      "exception_type": "TypeError",
+      "traceback_snippet": ".rted_tmp/generated_tests/test_negative_attempt_1.py:8: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \nrequests/utils.py:716: in should_bypass_proxies\n    if is_ipv4_address(parsed.hostname):\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nstring_ip = None\n\n    def is_ipv4_address(string_ip):\n        \"\"\"\n        :rtype: bool\n        \"\"\"\n        try:\n>           socket.inet_aton(string_ip)\nE           TypeError: inet_aton() argument 1 must be str, not None\n\nrequests/utils.py:640: TypeError\n=========================== short test summary info ============================\nFAILED .rted_tmp/generated_tests/test_negative_attempt_1.py::test_should_bypass_proxies_type_error\n1 failed in 0.17s",
+      "self_debug_applied": false
+    }
+  ],
+  "positive": [
+    {
+      "attempt_number": 1,
+      "self_debug_applied": false,
+      "generated_test_code": "import os\nfrom requests.utils import should_bypass_proxies\n\ndef test_should_bypass_proxies():\n    # Set up the environment variable for no_proxy\n    original_no_proxy = os.environ.get('no_proxy')\n    os.environ['no_proxy'] = '192.168.0.0/24,127.0.0.1,localhost.localdomain,172.16.1.1,google.com:6000'\n\n    try:\n        # Test cases\n        assert should_bypass_proxies('http://192.168.0.1/', None) == True, \"Should bypass for IP in CIDR\"\n        assert should_bypass_proxies('http://172.16.1.12/', None) == False, \"Should not bypass for IP not in no_proxy\"\n        assert should_bypass_proxies('http://google.com:6000/', None) == True, \"Should bypass for domain with port in no_proxy\"\n    finally:\n        # Restore the original environment variable\n        if original_no_proxy is None:\n            del os.environ['no_proxy']\n        else:\n            os.environ['no_proxy'] = original_no_proxy\n",
+      "execution_status": "accepted",
+      "rejection_reason": null,
+      "buggy_status": "pass",
+      "buggy_exception_type": null,
+      "buggy_traceback_snippet": "",
+      "fixed_status": "pass",
+      "fixed_exception_type": null,
+      "fixed_traceback_snippet": ""
+    },
+    {
+      "attempt_number": 2,
+      "self_debug_applied": false,
+      "generated_test_code": "import os\nimport pytest\nfrom requests.utils import should_bypass_proxies\n\n@pytest.fixture(autouse=True)\ndef setup_and_teardown_env():\n    original_no_proxy = os.environ.get('no_proxy')\n    os.environ['no_proxy'] = '192.168.0.0/24,127.0.0.1,localhost.localdomain,172.16.1.1,google.com:6000'\n    yield\n    if original_no_proxy is None:\n        del os.environ['no_proxy']\n    else:\n        os.environ['no_proxy'] = original_no_proxy\n\ndef test_should_bypass_proxies():\n    # Test with an IP within the no_proxy range\n    assert should_bypass_proxies('http://192.168.0.1/', None) is True\n    \n    # Test with an IP outside the no_proxy range\n    assert should_bypass_proxies('http://192.168.1.1/', None) is False\n\n    # Test with a hostname that should bypass\n    assert should_bypass_proxies('http://google.com:6000/', None) is True\n\n    # Test with a hostname that should not bypass\n    assert should_bypass_proxies('http://example.com/', None) is False\n",
+      "execution_status": "accepted",
+      "rejection_reason": null,
+      "buggy_status": "pass",
+      "buggy_exception_type": null,
+      "buggy_traceback_snippet": "",
+      "fixed_status": "pass",
+      "fixed_exception_type": null,
+      "fixed_traceback_snippet": ""
+    },
+    {
+      "attempt_number": 3,
+      "self_debug_applied": false,
+      "generated_test_code": "import os\nimport requests.utils\n\ndef test_should_bypass_proxies():\n    # Set up environment variables for the test\n    original_no_proxy = os.environ.get('no_proxy')\n    os.environ['no_proxy'] = '192.168.0.0/24,127.0.0.1,localhost.localdomain,172.16.1.1,google.com:6000'\n\n    try:\n        # Test with an IP that should bypass the proxy\n        url = 'http://192.168.0.1/'\n        assert requests.utils.should_bypass_proxies(url, None) == True\n\n        # Test with an IP that should not bypass the proxy\n        url = 'http://192.168.1.1/'\n        assert requests.utils.should_bypass_proxies(url, None) == False\n\n        # Test with a hostname and port that should bypass the proxy\n        url = 'http://google.com:6000/'\n        assert requests.utils.should_bypass_proxies(url, None) == True\n\n        # Test with a hostname that should not bypass the proxy\n        url = 'http://example.com/'\n        assert requests.utils.should_bypass_proxies(url, None) == False\n    finally:\n        # Restore the original environment variable\n        if original_no_proxy is None:\n            del os.environ['no_proxy']\n        else:\n            os.environ['no_proxy'] = original_no_proxy\n",
+      "execution_status": "accepted",
+      "rejection_reason": null,
+      "buggy_status": "pass",
+      "buggy_exception_type": null,
+      "buggy_traceback_snippet": "",
+      "fixed_status": "pass",
+      "fixed_exception_type": null,
+      "fixed_traceback_snippet": ""
+    }
+  ]
+}

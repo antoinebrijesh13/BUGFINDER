@@ -1,0 +1,9 @@
+{
+  "status": "pass",
+  "exit_code": 0,
+  "exception_type": null,
+  "traceback": "",
+  "stdout": ".                                                                        [100%]\n1 passed in 0.04s\n",
+  "stderr": "",
+  "test_file": ".rted_tmp/generated_tests/test_positive_attempt_1.py"
+}

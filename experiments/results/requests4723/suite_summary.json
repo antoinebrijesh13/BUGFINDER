@@ -1,0 +1,8 @@
+{
+  "negative_tests_found": 1,
+  "positive_tests_found": 3,
+  "target_function": "requests.utils.should_bypass_proxies",
+  "buggy_repo": "/home/brijesh13/BUGFINDER/BUGS/requests-4723/buggy",
+  "fixed_repo": "/home/brijesh13/BUGFINDER/BUGS/requests-4723/fixed",
+  "notes": "Phase 1 suite generation complete. Negative and positive tests generated/validated with repo-specific execution checks."
+}
